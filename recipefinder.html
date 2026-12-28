@@ -1,0 +1,774 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TastyFind - Recipe Finder</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+    background: #fffaf3;
+    color: #333;
+}
+
+header {
+    background: white;
+    padding: 18px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    box-shadow: 0 2px 12px #0001;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+    color: #f47735;
+}
+
+nav {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+nav a {
+    text-decoration: none;
+    color: #333;
+    font-weight: bold;
+}
+
+nav a:hover { color: #f47735; }
+
+.hero {
+    min-height: 450px;
+    padding: 75px 8%;
+    display: flex;
+    align-items: center;
+    color: white;
+    background:
+    linear-gradient(90deg,#000b,#0004),
+    url("https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=1600&q=85")
+    center/cover;
+}
+
+.hero-content { max-width: 650px; }
+
+.hero h1 {
+    font-size: clamp(35px,5vw,55px);
+    margin-bottom: 15px;
+}
+
+.hero p {
+    font-size: 18px;
+    margin-bottom: 25px;
+}
+
+.search-box {
+    display: flex;
+    gap: 10px;
+    max-width: 600px;
+}
+
+input {
+    padding: 14px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    flex: 1;
+    min-width: 0;
+    outline: none;
+}
+
+button {
+    padding: 13px 20px;
+    background: #f47735;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: .3s;
+}
+
+button:hover {
+    background: #d95d20;
+    transform: translateY(-2px);
+}
+
+section {
+    padding: 55px 7%;
+}
+
+.section-title {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.section-title h2 {
+    font-size: 32px;
+    color: #477b52;
+}
+
+.section-title p {
+    color: #777;
+    margin-top: 8px;
+}
+
+.filters {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 30px;
+}
+
+.filter-btn {
+    background: white;
+    color: #444;
+    border: 1px solid #ddd;
+    border-radius: 25px;
+}
+
+.filter-btn.active {
+    background: #477b52;
+    color: white;
+}
+
+.recipe-grid {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 25px;
+}
+
+.card {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 5px 18px #0001;
+    transition: .3s;
+}
+
+.card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 10px 25px #0002;
+}
+
+.card img {
+    width: 100%;
+    height: 210px;
+    object-fit: cover;
+}
+
+.card-content { padding: 18px; }
+
+.card h3 {
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.card p {
+    color: #777;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.meta {
+    color: #477b52;
+    font-size: 13px;
+    margin: 12px 0;
+}
+
+.card-buttons {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.heart {
+    background: #fff0ed;
+    color: #e34d55;
+    font-size: 19px;
+}
+
+.view-btn { background: #477b52; }
+
+.empty {
+    text-align: center;
+    padding: 35px;
+    color: #777;
+    display: none;
+}
+
+#loader {
+    text-align: center;
+    padding: 20px;
+    display: none;
+    color: #477b52;
+}
+
+.about {
+    background: #fff0df;
+    text-align: center;
+}
+
+.about p {
+    max-width: 700px;
+    margin: 15px auto;
+    line-height: 1.8;
+    color: #666;
+}
+
+footer {
+    background: #28352a;
+    color: white;
+    padding: 30px;
+    text-align: center;
+}
+
+footer p { margin: 10px; color: #ddd; }
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 50;
+    inset: 0;
+    background: #000b;
+    overflow-y: auto;
+    padding: 25px;
+}
+
+.modal-box {
+    background: white;
+    max-width: 750px;
+    margin: 20px auto;
+    border-radius: 15px;
+    overflow: hidden;
+    position: relative;
+}
+
+.modal-box img {
+    width: 100%;
+    height: 260px;
+    object-fit: cover;
+}
+
+.modal-content { padding: 25px; }
+
+.modal-content h2 { margin-bottom: 12px; }
+
+.modal-content h3 {
+    color: #477b52;
+    margin: 18px 0 8px;
+}
+
+.modal-content li {
+    margin: 8px 0 8px 20px;
+}
+
+.close {
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    background: white;
+    color: #333;
+    border-radius: 50%;
+    font-size: 22px;
+    padding: 5px 13px;
+}
+
+#backTop {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    border-radius: 50%;
+    display: none;
+}
+
+@media(max-width:900px) {
+    .recipe-grid { grid-template-columns: repeat(2,1fr); }
+}
+
+@media(max-width:600px) {
+    header { justify-content: center; }
+    nav { justify-content: center; }
+    .recipe-grid { grid-template-columns: 1fr; }
+    .search-box { flex-direction: column; }
+    .hero { padding: 60px 6%; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">🍳 TastyFind</div>
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#recipes">Recipes</a>
+        <a href="#categories">Categories</a>
+        <a href="#about">About</a>
+        <a href="#favorites">Favorites ❤️</a>
+    </nav>
+</header>
+
+<section class="hero" id="home">
+    <div class="hero-content">
+        <h1>Discover Delicious Recipes for Every Day!</h1>
+        <p>Find your favorite recipes and make every meal special.</p>
+
+        <form class="search-box" id="searchForm">
+            <input id="searchInput"
+                placeholder="Search recipes by name or ingredients...">
+            <button type="submit">Search 🔍</button>
+        </form>
+    </div>
+</section>
+
+<section id="recipes">
+
+    <div class="section-title">
+        <h2>Explore Delicious Recipes 🍽️</h2>
+        <p>Find your favorite food and start cooking!</p>
+    </div>
+
+    <div class="filters" id="categories">
+        <button class="filter-btn active" data-category="All">All</button>
+        <button class="filter-btn" data-category="Breakfast">Breakfast</button>
+        <button class="filter-btn" data-category="Lunch">Lunch</button>
+        <button class="filter-btn" data-category="Dinner">Dinner</button>
+        <button class="filter-btn" data-category="Desserts">Desserts</button>
+        <button class="filter-btn" data-category="Snacks">Snacks</button>
+        <button class="filter-btn" data-category="Vegetarian">Vegetarian</button>
+        <button class="filter-btn" id="clearBtn">Clear Filters</button>
+    </div>
+
+    <div id="loader">⏳ Loading recipes...</div>
+
+    <div class="recipe-grid" id="recipeGrid"></div>
+
+    <div class="empty" id="empty">
+        <h2>😔 No Recipes Found!</h2>
+        <p>Try another search or category.</p>
+    </div>
+
+</section>
+
+<section id="favorites" style="background:#fff1e3">
+
+    <div class="section-title">
+        <h2>❤️ My Favorite Recipes</h2>
+        <p>Your saved delicious recipes.</p>
+    </div>
+
+    <div class="recipe-grid" id="favoriteGrid"></div>
+
+    <div class="empty" id="favoriteEmpty" style="display:block">
+        No favorite recipes yet!
+    </div>
+
+</section>
+
+<section class="about" id="about">
+    <div class="section-title">
+        <h2>About TastyFind</h2>
+    </div>
+
+    <p>
+        TastyFind is your friendly recipe finder website.
+        Discover easy, delicious and homemade recipes for
+        breakfast, lunch, dinner and desserts. Explore new
+        flavors, learn cooking and make every meal special.
+    </p>
+
+    <p>🥗 Fresh Ingredients | 👩‍🍳 Easy Cooking | ❤️ Delicious Food</p>
+</section>
+
+<footer>
+    <h2>🍳 TastyFind – Recipe Finder</h2>
+    <p>Home | Recipes | Categories | About | Favorites</p>
+    <p>© 2026 TastyFind. All Rights Reserved.</p>
+    <p>Made with ❤️ for food lovers.</p>
+</footer>
+
+<div class="modal" id="recipeModal">
+    <div class="modal-box">
+        <button class="close" onclick="closeModal()">×</button>
+        <img id="modalImage" src="" alt="Recipe">
+        <div class="modal-content">
+            <h2 id="modalTitle"></h2>
+            <p id="modalDescription"></p>
+            <p id="modalMeta"></p>
+
+            <h3>🥕 Ingredients</h3>
+            <ul id="modalIngredients"></ul>
+
+            <h3>👩‍🍳 Cooking Instructions</h3>
+            <ol id="modalInstructions"></ol>
+        </div>
+    </div>
+</div>
+
+<button id="backTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+
+// SAMPLE RECIPE DATA
+
+const recipes = [
+{
+id:1,name:"Fluffy Pancakes",category:"Breakfast",
+description:"Soft and delicious homemade pancakes.",
+prep:10,cook:15,difficulty:"Easy",servings:3,
+image:"https://images.unsplash.com/photo-1528207776546-365bb710ee93?w=800",
+ingredients:["1 cup flour","1 egg","1 cup milk","1 tbsp sugar","Butter"],
+instructions:["Mix flour, sugar, egg and milk.","Prepare a smooth batter.","Heat a pan and add butter.","Pour batter onto the pan.","Cook both sides until golden."]
+},
+{
+id:2,name:"Avocado Toast",category:"Breakfast",
+description:"Healthy avocado toast for your morning.",
+prep:5,cook:5,difficulty:"Easy",servings:2,
+image:"https://images.unsplash.com/photo-1525351484163-7529414344d8?w=800",
+ingredients:["Bread","1 avocado","Lemon juice","Salt","Pepper"],
+instructions:["Toast the bread.","Mash avocado.","Add lemon juice and seasoning.","Spread avocado on toast.","Serve fresh."]
+},
+{
+id:3,name:"Vegetable Fried Rice",category:"Lunch",
+description:"Healthy and colorful vegetable fried rice.",
+prep:10,cook:15,difficulty:"Easy",servings:2,
+image:"https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=800",
+ingredients:["Cooked rice","Carrot","Beans","Peas","Soy sauce"],
+instructions:["Heat oil in a pan.","Add vegetables.","Cook for five minutes.","Add rice and soy sauce.","Mix and serve."]
+},
+{
+id:4,name:"Creamy Tomato Pasta",category:"Dinner",
+description:"Italian-style creamy tomato pasta.",
+prep:10,cook:20,difficulty:"Medium",servings:2,
+image:"https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=800",
+ingredients:["Pasta","Tomato puree","Cream","Garlic","Salt","Basil"],
+instructions:["Boil pasta.","Heat oil and garlic.","Add tomato puree.","Add cream and seasoning.","Mix pasta with sauce."]
+},
+{
+id:5,name:"Chocolate Cake",category:"Desserts",
+description:"Soft and tasty chocolate cake.",
+prep:15,cook:30,difficulty:"Medium",servings:4,
+image:"https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=800",
+ingredients:["Flour","Cocoa powder","Sugar","Milk","Butter"],
+instructions:["Mix dry ingredients.","Add milk and butter.","Prepare cake batter.","Bake until cooked.","Cool and serve."]
+},
+{
+id:6,name:"Potato Wedges",category:"Snacks",
+description:"Crispy and spicy potato wedges.",
+prep:10,cook:25,difficulty:"Easy",servings:3,
+image:"https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=800",
+ingredients:["Potatoes","Oil","Chilli powder","Salt","Pepper"],
+instructions:["Cut potatoes into wedges.","Add oil and spices.","Mix well.","Bake until crispy.","Serve hot."]
+},
+{
+id:7,name:"Fresh Vegetable Salad",category:"Vegetarian",
+description:"Fresh and healthy vegetable salad.",
+prep:10,cook:0,difficulty:"Easy",servings:2,
+image:"https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800",
+ingredients:["Cucumber","Tomato","Carrot","Lemon","Salt"],
+instructions:["Wash vegetables.","Cut into small pieces.","Add lemon juice.","Add salt and pepper.","Mix and serve."]
+},
+{
+id:8,name:"Vegetable Biryani",category:"Dinner",
+description:"Traditional aromatic vegetable biryani.",
+prep:20,cook:30,difficulty:"Medium",servings:4,
+image:"https://images.unsplash.com/photo-1589302168068-964664d93dc0?w=800",
+ingredients:["Basmati rice","Vegetables","Onion","Tomato","Biryani masala"],
+instructions:["Wash and soak rice.","Fry onions.","Add vegetables and masala.","Add rice and water.","Cook until rice is ready."]
+},
+{
+id:9,name:"Mango Smoothie",category:"Breakfast",
+description:"Refreshing mango smoothie.",
+prep:5,cook:0,difficulty:"Easy",servings:2,
+image:"https://images.unsplash.com/photo-1502741224143-90386d7f8c82?w=800",
+ingredients:["Mango","Milk","Yogurt","Honey","Ice"],
+instructions:["Cut mango.","Add mango and milk to blender.","Add yogurt and honey.","Blend smoothly.","Serve chilled."]
+},
+{
+id:10,name:"Paneer Tikka",category:"Snacks",
+description:"Spicy and delicious grilled paneer.",
+prep:15,cook:15,difficulty:"Medium",servings:3,
+image:"https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=800",
+ingredients:["Paneer","Yogurt","Chilli powder","Capsicum","Onion"],
+instructions:["Cut paneer into cubes.","Mix yogurt and spices.","Marinate paneer.","Grill until golden.","Serve with chutney."]
+},
+{
+id:11,name:"Grilled Chicken",category:"Dinner",
+description:"Juicy chicken with lemon and herbs.",
+prep:15,cook:20,difficulty:"Medium",servings:2,
+image:"https://images.unsplash.com/photo-1532550907401-a500c9a57435?w=800",
+ingredients:["Chicken","Lemon","Garlic","Oil","Mixed herbs"],
+instructions:["Prepare marinade.","Coat chicken.","Allow to marinate.","Grill until fully cooked.","Serve hot."]
+},
+{
+id:12,name:"Berry Yogurt Parfait",category:"Desserts",
+description:"Creamy yogurt with fresh berries.",
+prep:10,cook:0,difficulty:"Easy",servings:2,
+image:"https://images.unsplash.com/photo-1488477181946-6428a0291777?w=800",
+ingredients:["Yogurt","Strawberries","Blueberries","Granola","Honey"],
+instructions:["Wash berries.","Add yogurt to a glass.","Add berries and granola.","Repeat layers.","Add honey and serve."]
+}
+];
+
+let selectedCategory = "All";
+let searchText = "";
+
+let favorites = JSON.parse(
+    localStorage.getItem("tastyFavorites") || "[]"
+);
+
+function displayRecipes() {
+
+    let filtered = recipes.filter(recipe => {
+
+        let categoryMatch =
+            selectedCategory === "All" ||
+            recipe.category === selectedCategory ||
+            (selectedCategory === "Vegetarian" &&
+            recipe.category === "Vegetarian");
+
+        let searchMatch =
+            recipe.name.toLowerCase().includes(searchText) ||
+            recipe.ingredients.join(" ").toLowerCase().includes(searchText);
+
+        return categoryMatch && searchMatch;
+    });
+
+    const grid = document.getElementById("recipeGrid");
+
+    grid.innerHTML = filtered.map(recipe => `
+        <div class="card">
+
+            <img src="${recipe.image}" alt="${recipe.name}">
+
+            <div class="card-content">
+
+                <h3>${recipe.name}</h3>
+
+                <p>${recipe.description}</p>
+
+                <div class="meta">
+                    ⏱ Prep: ${recipe.prep} min |
+                    🔥 Cook: ${recipe.cook} min
+                </div>
+
+                <p>Difficulty: ${recipe.difficulty}</p>
+
+                <div class="card-buttons">
+
+                    <button class="view-btn"
+                    onclick="viewRecipe(${recipe.id})">
+                    View Recipe
+                    </button>
+
+                    <button class="heart"
+                    onclick="toggleFavorite(${recipe.id})">
+                    ${favorites.includes(recipe.id) ? "❤️" : "♡"}
+                    </button>
+
+                </div>
+
+            </div>
+        </div>
+    `).join("");
+
+    document.getElementById("empty").style.display =
+        filtered.length ? "none" : "block";
+
+    displayFavorites();
+}
+
+function filterCategory(category) {
+
+    selectedCategory = category;
+
+    document.querySelectorAll(".filter-btn[data-category]")
+    .forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.category === category
+        );
+    });
+
+    displayRecipes();
+}
+
+document.querySelectorAll(".filter-btn[data-category]")
+.forEach(button => {
+    button.addEventListener("click", () => {
+        filterCategory(button.dataset.category);
+    });
+});
+
+document.getElementById("clearBtn").onclick = () => {
+
+    selectedCategory = "All";
+    searchText = "";
+
+    document.getElementById("searchInput").value = "";
+
+    filterCategory("All");
+};
+
+document.getElementById("searchForm").onsubmit = function(e) {
+
+    e.preventDefault();
+
+    searchText =
+        document.getElementById("searchInput")
+        .value.toLowerCase().trim();
+
+    displayRecipes();
+};
+
+function viewRecipe(id) {
+
+    const recipe = recipes.find(r => r.id === id);
+
+    document.getElementById("modalImage").src = recipe.image;
+
+    document.getElementById("modalTitle").innerText =
+        recipe.name;
+
+    document.getElementById("modalDescription").innerText =
+        recipe.description;
+
+    document.getElementById("modalMeta").innerText =
+        `Prep: ${recipe.prep} min | Cook: ${recipe.cook} min | Servings: ${recipe.servings} | Difficulty: ${recipe.difficulty}`;
+
+    document.getElementById("modalIngredients").innerHTML =
+        recipe.ingredients.map(item => `<li>${item}</li>`).join("");
+
+    document.getElementById("modalInstructions").innerHTML =
+        recipe.instructions.map(item => `<li>${item}</li>`).join("");
+
+    document.getElementById("recipeModal").style.display = "block";
+}
+
+function closeModal() {
+    document.getElementById("recipeModal").style.display = "none";
+}
+
+function toggleFavorite(id) {
+
+    if (favorites.includes(id)) {
+        favorites = favorites.filter(item => item !== id);
+    } else {
+        favorites.push(id);
+    }
+
+    localStorage.setItem(
+        "tastyFavorites",
+        JSON.stringify(favorites)
+    );
+
+    displayRecipes();
+}
+
+function displayFavorites() {
+
+    const favoriteRecipes =
+        recipes.filter(recipe => favorites.includes(recipe.id));
+
+    document.getElementById("favoriteGrid").innerHTML =
+        favoriteRecipes.map(recipe => `
+            <div class="card">
+
+                <img src="${recipe.image}" alt="${recipe.name}">
+
+                <div class="card-content">
+
+                    <h3>${recipe.name}</h3>
+
+                    <p>${recipe.description}</p>
+
+                    <button class="view-btn"
+                    onclick="viewRecipe(${recipe.id})">
+                    View Recipe
+                    </button>
+
+                    <button class="heart"
+                    onclick="toggleFavorite(${recipe.id})">
+                    Remove ❤️
+                    </button>
+
+                </div>
+
+            </div>
+        `).join("");
+
+    document.getElementById("favoriteEmpty").style.display =
+        favoriteRecipes.length ? "none" : "block";
+}
+
+// Surprise Me button
+
+const surpriseButton = document.createElement("button");
+
+surpriseButton.innerText = "🎲 Surprise Me";
+
+surpriseButton.style.position = "fixed";
+surpriseButton.style.right = "20px";
+surpriseButton.style.bottom = "75px";
+surpriseButton.style.zIndex = "20";
+
+surpriseButton.onclick = () => {
+
+    const randomRecipe =
+        recipes[Math.floor(Math.random() * recipes.length)];
+
+    viewRecipe(randomRecipe.id);
+};
+
+document.body.appendChild(surpriseButton);
+
+// Back to top button
+
+window.onscroll = () => {
+
+    document.getElementById("backTop").style.display =
+        window.scrollY > 300 ? "block" : "none";
+};
+
+// Close popup by clicking outside
+
+document.getElementById("recipeModal").onclick = function(e) {
+
+    if (e.target === this) {
+        closeModal();
+    }
+};
+
+// Close popup using Escape
+
+document.addEventListener("keydown", e => {
+    if (e.key === "Escape") closeModal();
+});
+
+// Initial display
+
+displayRecipes();
+
+</script>
+
+</body>
+</html>
